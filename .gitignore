@@ -1,0 +1,10 @@
+.gradle/
+.kotlin/
+.idea/
+build/
+DerivedData/
+*.xcodeproj/
+*.xcuserstate
+.DS_Store
+local.properties
+/iosApp/Info.plist
