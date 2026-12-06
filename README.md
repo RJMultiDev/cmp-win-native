@@ -22,7 +22,7 @@ git submodule add https://github.com/RJMultiDev/cmp-win-native.git cmp-win-nativ
 ./cmp-win-native/tools/prepare-runtime.ps1
 ```
 
-在根项目的 `settings.gradle.kts` 中加入 `includeBuild("cmp-win-native")`。Windows 入口模块添加 `io.github.rjmultidev:cmp-win-native:0.1.5`，并调用 `windowsApplication` 打开共享界面。[完整 Gradle 配置、示例入口和打包步骤](docs/integration.md)
+在根项目的 `settings.gradle.kts` 中加入 `includeBuild("cmp-win-native")`。Windows 入口模块添加 `rj:cmp-win-native:0.1.5`，并调用 `windowsApplication` 打开共享界面。[完整 Gradle 配置、示例入口和打包步骤](docs/integration.md)
 
 准备脚本默认下载并校验 JetBrains 的 Skia Windows x64 预构建包。也可以[手动下载和校验](docs/integration.md#下载-windows-x64-release-zip)，再通过 `-SkiaArchive` 使用本地 ZIP。
 

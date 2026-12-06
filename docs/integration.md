@@ -45,7 +45,7 @@ kotlin {
         commonMain {
             kotlin.srcDir(rootProject.file("composeApp/src/commonMain/kotlin"))
             dependencies {
-                implementation("io.github.rjmultidev:cmp-win-native:0.1.5")
+                implementation("rj:cmp-win-native:0.1.5")
             }
         }
     }
@@ -60,7 +60,7 @@ kotlin {
 package example
 
 import your.app.App
-import io.github.rjmultidev.cmpwinnative.windowsApplication
+import rj.cmpwinnative.windowsApplication
 
 fun main() = windowsApplication("My App") {
     App()
@@ -131,9 +131,9 @@ JetBrains 的 [Skiko AWT runtime](https://github.com/JetBrains/skiko/releases/ta
 
 | 用途 | Gradle 坐标 | 原生文件 |
 | --- | --- | --- |
-| Room / SQLite | `io.github.rjmultidev.windowscompose:windowsPersistence:0.1.5` | 准备脚本加 `-WithSqlite`，链接 `KherrySQLite.lib`，随 EXE 分发 `KherrySQLite.dll` |
-| 文件对话框 | `io.github.rjmultidev.windowscompose:windowsFileKit:0.1.5` | 链接 `-lole32`、`-lcomdlg32` |
-| Markdown | `io.github.rjmultidev.windowscompose:windowsMarkdownRenderer:0.1.5` | 使用相同的 Skiko 运行文件 |
+| Room / SQLite | `rj.windowscompose:windowsPersistence:0.1.5` | 准备脚本加 `-WithSqlite`，链接 `KherrySQLite.lib`，随 EXE 分发 `KherrySQLite.dll` |
+| 文件对话框 | `rj.windowscompose:windowsFileKit:0.1.5` | 链接 `-lole32`、`-lcomdlg32` |
+| Markdown | `rj.windowscompose:windowsMarkdownRenderer:0.1.5` | 使用相同的 Skiko 运行文件 |
 
 Room 还需在应用中配置 KSP 和 `androidx.room:room-compiler:2.8.5`，使用 `kspMingwX64` 生成数据库实现。
 
@@ -154,7 +154,7 @@ Copy-Item "$runtime/KherrySkikoNative.dll", "$runtime/icudtl.dat" $bin
 
 | 现象 | 检查项 |
 | --- | --- |
-| Gradle 找不到 `cmp-win-native` | 确认子模块已检出、`includeBuild` 指向正确目录，并使用 `io.github.rjmultidev:cmp-win-native:0.1.5` |
+| Gradle 找不到 `cmp-win-native` | 确认子模块已检出、`includeBuild` 指向正确目录，并使用 `rj:cmp-win-native:0.1.5` |
 | 依赖提示没有 `mingwX64` 变体 | 检查 Windows 入口是否引入了 JVM、Android 或 Apple 库，以及重复的官方 Compose UI 组件 |
 | CMake 找不到 ClangCL 或 Windows SDK | 在 Visual Studio Installer 中安装 Clang、MSVC x64 工具及 Windows SDK |
 | EXE 启动时缺少 DLL 或文本渲染异常 | 检查 EXE 旁是否有来自同一次构建的 `KherrySkikoNative.dll` 与 `icudtl.dat` |

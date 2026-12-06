@@ -1,4 +1,4 @@
-package io.github.rjmultidev.cmpwinnative
+package rj.cmpwinnative
 
 import androidx.compose.runtime.Composable
 
