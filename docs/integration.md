@@ -71,7 +71,7 @@ fun main() = windowsApplication("My App") {
 
 ## 3. 构建和运行
 
-在应用仓库根目录执行。准备脚本会下载并校验固定版本的 Skia，构建 x64 原生桥接，并把 `.lib`、`.dll` 和 ICU 数据放在统一目录。已下载的归档和 CMake 构建目录可复用。
+在应用仓库根目录执行。准备脚本会下载并校验 JetBrains 的 Skia 预构建包，构建 x64 原生桥接，并把 `.lib`、`.dll` 和 ICU 数据放在统一目录。已下载的归档和 CMake 构建目录可复用。
 
 ```powershell
 ./cmp-win-native/tools/prepare-runtime.ps1
@@ -84,6 +84,27 @@ Copy-Item "$runtime/KherrySkikoNative.dll", "$runtime/icudtl.dat" $bin
 ```
 
 分发时把 EXE、DLL 和 `icudtl.dat` 放在同一目录。也可以把三者作为安装器的文件清单。CI 使用递归检出子模块，并在构建前运行同一个准备脚本。
+
+## 使用 JetBrains 预构建包
+
+使用 JetBrains 发布的 [`Skia-m150-a3f509bf52-windows-Release-x64.zip`](https://github.com/JetBrains/skia/releases/download/m150-a3f509bf52/Skia-m150-a3f509bf52-windows-Release-x64.zip)。应用构建使用归档中的 Windows x64 静态库与 ICU 数据，因而只需要编译 `KherrySkikoNative.dll` 桥接层。
+
+如果已保存官方 ZIP，用下面的命令替代第 3 步的准备命令。脚本检查 SHA-256，直接解压本地归档，省去 Skia 下载。Room 项目可以同时加上 `-WithSqlite`。
+
+```powershell
+./cmp-win-native/tools/prepare-runtime.ps1 -SkiaArchive 'D:/deps/Skia-m150-a3f509bf52-windows-Release-x64.zip'
+```
+
+若已解压同一个归档，`SKIA_ROOT` 指向含 `include` 和 `out/Release-windows-x64` 的目录。以下命令生成相同目录结构，第 3 步的 Gradle 链接和打包命令可以直接复用。
+
+```powershell
+$skiaRoot = 'D:/deps/skia-m150-a3f509bf52'
+$bridge = 'build/cmp-win-native'
+cmake -S cmp-win-native/experiments/windows-compose-runtime/skia-bridge -B $bridge -A x64 -T ClangCL "-DSKIA_ROOT=$skiaRoot"
+cmake --build $bridge --config Release --target KherrySkikoNative --parallel 2
+```
+
+JetBrains 的 [Skiko AWT runtime](https://github.com/JetBrains/skiko/releases/tag/v0.150.2) 面向 Desktop JVM。这里的 `mingwX64` 可执行文件通过 C ABI 调用 `KherrySkikoNative.dll`，并使用该桥接层的 Windows ICU 和日期格式接口。预构建方式需要 ClangCL 编译桥接层。
 
 ## 可选组件
 

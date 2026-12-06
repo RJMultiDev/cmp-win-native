@@ -1,6 +1,7 @@
 [CmdletBinding()]
 param(
     [string]$BuildDirectory = 'build/cmp-win-native',
+    [string]$SkiaArchive,
     [switch]$WithSqlite,
     [switch]$WithRasterSmoke
 )
@@ -13,7 +14,12 @@ $skia = Join-Path $build 'skia-m150-a3f509bf52'
 $checksum = 'B7891ECC225D7D7E890E42E92B9C7F959529DB469F6A052FA95DEF5D92E2D5B6'
 New-Item -ItemType Directory -Force $build | Out-Null
 
-if (!(Test-Path -LiteralPath $archive) -or (Get-FileHash -LiteralPath $archive).Hash -ne $checksum) {
+if ($SkiaArchive) {
+    $archive = (Resolve-Path -LiteralPath $SkiaArchive).Path
+    if (!(Test-Path -LiteralPath $archive -PathType Leaf) -or (Get-FileHash -LiteralPath $archive).Hash -ne $checksum) {
+        throw 'Use the JetBrains Skia m150-a3f509bf52 Windows Release x64 ZIP with the expected SHA-256.'
+    }
+} elseif (!(Test-Path -LiteralPath $archive -PathType Leaf) -or (Get-FileHash -LiteralPath $archive).Hash -ne $checksum) {
     $pending = "$archive.part"
     $url = 'https://github.com/JetBrains/skia/releases/download/m150-a3f509bf52/Skia-m150-a3f509bf52-windows-Release-x64.zip'
     curl.exe --fail --location --retry 3 --output $pending $url
