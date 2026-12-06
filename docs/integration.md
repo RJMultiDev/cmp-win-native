@@ -89,6 +89,27 @@ Copy-Item "$runtime/KherrySkikoNative.dll", "$runtime/icudtl.dat" $bin
 
 使用 JetBrains 发布的 [`Skia-m150-a3f509bf52-windows-Release-x64.zip`](https://github.com/JetBrains/skia/releases/download/m150-a3f509bf52/Skia-m150-a3f509bf52-windows-Release-x64.zip)。应用构建使用归档中的 Windows x64 静态库与 ICU 数据，因而只需要编译 `KherrySkikoNative.dll` 桥接层。
 
+### 下载 Windows x64 Release ZIP
+
+通过[官方发布页的 Assets](https://github.com/JetBrains/skia/releases/expanded_assets/m150-a3f509bf52) 下载 `Skia-m150-a3f509bf52-windows-Release-x64.zip`（约 64 MB）。文件名应以 `windows-Release-x64.zip` 结尾。也可以从应用仓库根目录用 PowerShell 下载并校验到默认缓存目录。
+
+```powershell
+$name = 'Skia-m150-a3f509bf52-windows-Release-x64.zip'
+$dir = 'build/cmp-win-native'
+New-Item -ItemType Directory -Force $dir | Out-Null
+$zip = Join-Path $dir $name
+curl.exe --fail --location --retry 3 --output $zip "https://github.com/JetBrains/skia/releases/download/m150-a3f509bf52/$name"
+if ($LASTEXITCODE -ne 0) { throw 'Skia 下载失败。' }
+
+$expected = 'B7891ECC225D7D7E890E42E92B9C7F959529DB469F6A052FA95DEF5D92E2D5B6'
+if ((Get-FileHash -LiteralPath $zip -Algorithm SHA256).Hash -ne $expected) {
+    throw 'Skia ZIP 的 SHA-256 与官方发布值不一致。'
+}
+./cmp-win-native/tools/prepare-runtime.ps1 -SkiaArchive $zip
+```
+
+### 使用已有的 ZIP 或解压目录
+
 如果已保存官方 ZIP，用下面的命令替代第 3 步的准备命令。脚本检查 SHA-256，直接解压本地归档，省去 Skia 下载。Room 项目可以同时加上 `-WithSqlite`。
 
 ```powershell
