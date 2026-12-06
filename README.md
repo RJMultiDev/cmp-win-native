@@ -1,60 +1,46 @@
-# Windows Native Compose
+# cmp-win-native
 
-Compose UI, Foundation and Material 3 for Kotlin/Native `mingwX64`. The Win32 host opens a Windows GUI window and renders through the Skiko C ABI bridge. Kotlin/Native applications using this host run without a JVM. The build also provides optional Room/SQLite, FileKit and Markdown adapters.
+为现有 Compose Multiplatform 项目增加 Windows x64 原生目标。Kotlin/Native 编译 `mingwX64` 可执行文件，Win32 管理窗口和输入，Skiko 负责渲染。应用运行无需 JVM。
 
-## Add to a Kotlin project
+> [!NOTE]
+> 当前支持 Windows x64，处于实验阶段。接入从独立的 Windows 入口模块开始，已有 Android、iOS、macOS 或 Desktop JVM 目标可以继续使用当前依赖。
 
-On Windows, run `git config --global core.longpaths true` before checkout so Git can write the vendored source paths.
+[接入文档](docs/integration.md) · [Windows CI](https://github.com/RJMultiDev/cmp-win-native/actions/workflows/windows-runtime.yml) · [上游源码与许可说明](vendor/README.md)
 
-Add this repository as a Git submodule, then register the Gradle composite in `settings.gradle.kts`.
+## 简介
 
-```sh
-git submodule add https://github.com/RJMultiDev/windows-native-compose.git native-compose
-```
+- **界面**：Compose UI、Foundation、动画和 Material 3。可以复用不依赖平台专属 API 的 Composable。
+- **窗口与输入**：Win32 窗口、键鼠、触控、输入法、剪贴板、文件拖放和 DPI 缩放。
+- **可选适配**：Room/SQLite、FileKit 文件对话框、Markdown 渲染。
 
-```kotlin
-includeBuild("native-compose")
-```
+## 快速接入
 
-Use Kotlin 2.4.21 and the Compose compiler plugin. In your Kotlin Multiplatform application, declare `mingwX64()`, then add the dependency to `mingwX64Main`.
-
-```kotlin
-mingwX64Main.dependencies {
-    implementation("io.github.rjmultidev.windowscompose:windowsComposeMaterial3:0.1.5")
-}
-```
-
-The composite resolves these coordinates to source. `windowsComposeMaterial3` includes Foundation and the Win32 host. Add `windowsPersistence`, `windowsFileKit` or `windowsMarkdownRenderer` from the same group as needed.
-
-```kotlin
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
-import studio.kherry.windows.win32ComposeApplication
-
-fun main() = win32ComposeApplication("Hello") {
-    MaterialTheme { Text("Hello from Windows Native Compose") }
-}
-```
-
-## Build on Windows x64
-
-Install JDK 21, CMake and Visual Studio Build Tools with ClangCL. Use the pinned Windows Release Skia archive and checksum from the [Windows workflow](.github/workflows/windows-runtime.yml). Build the bridge from the library root.
+在已有 CMP 仓库根目录运行以下命令。Windows 检出前请用 `git config --global core.longpaths true` 启用 Git 长路径。
 
 ```powershell
-cmake -S experiments/windows-compose-runtime/skia-bridge -B build/bridge -A x64 -T ClangCL "-DSKIA_ROOT=$skiaRoot"
-cmake --build build/bridge --config Release --target KherrySkikoNative
+git submodule add https://github.com/RJMultiDev/cmp-win-native.git cmp-win-native
+./cmp-win-native/tools/prepare-runtime.ps1
 ```
 
-Add the absolute `build/bridge/Release/KherrySkikoNative.lib` path to your mingwX64 executable's `linkerOpts`, alongside `-limm32`. Ship `KherrySkikoNative.dll` and `icudtl.dat` from the same build next to the executable. For Room, also build the `KherrySQLite` CMake target, link `KherrySQLite.lib` and ship `KherrySQLite.dll`.
+在根项目的 `settings.gradle.kts` 中加入 `includeBuild("cmp-win-native")`。Windows 入口模块添加 `io.github.rjmultidev:cmp-win-native:0.1.5`，并调用 `windowsApplication` 打开共享界面。[完整 Gradle 配置、示例入口和打包步骤](docs/integration.md)
 
-For a linked Material 3 example and input smoke test, run the following from this repository on Windows.
+## 技术栈
+
+| 组件 | 版本或实现 |
+| --- | --- |
+| Kotlin / Gradle | Kotlin 2.4.21 / Gradle 9.6.1 |
+| Compose Multiplatform | 1.12.2 |
+| Material 3 | 1.13.0-rc01 |
+| Windows 宿主 | Win32、GDI、Kotlin/Native `mingwX64` |
+| 渲染 | Skiko 0.150.2、固定版本 JetBrains Skia、C ABI 桥接 |
+
+## 构建与验证
+
+构建机需要 Windows x64、JDK 21、PowerShell 7、CMake 3.21+，以及包含 Windows SDK、MSVC x64 工具和 ClangCL 的 Visual Studio Build Tools。
 
 ```powershell
-$bridge = (Resolve-Path build/bridge/Release).Path
-.\gradlew.bat :windowsComposeMaterial3:linkDebugExecutableMingwX64 "-PwindowsSkikoImportLibrary=$bridge/KherrySkikoNative.lib"
-$sample = 'experiments/windows-compose-material3/build/bin/mingwX64/debugExecutable'
-Copy-Item "$bridge/KherrySkikoNative.dll","$bridge/icudtl.dat" $sample
-& "$sample/KherryMaterial3Smoke.exe"
+./gradlew.bat :windowsComposeRuntime:linkDebugExecutableMingwX64
+& ./experiments/windows-compose-runtime/build/bin/mingwX64/debugExecutable/KherryComposeRuntime.exe --smoke
 ```
 
-See [vendored source revisions and licenses](vendor/README.md) for the upstream components and smoke checks. KherryStudio's application code and installer live in its own repository.
+原生桥接和 Material 3 示例的构建命令见[接入文档](docs/integration.md#验证-material-3)。CI 还验证 Skiko 渲染、Win32 窗口输入和 Room 数据库重开。
