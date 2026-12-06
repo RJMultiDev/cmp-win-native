@@ -15,7 +15,7 @@ Core is a partial source snapshot. The Windows Native build compiles its Compose
 
 ```pwsh
 .\gradlew.bat :windowsComposeRuntime:linkDebugExecutableMingwX64
-.\experiments\windows-compose-runtime\build\bin\mingwX64\debugExecutable\KherryComposeRuntime.exe --smoke
+.\experiments\windows-compose-runtime\build\bin\mingwX64\debugExecutable\CmpWinRuntimeSmoke.exe --smoke
 ```
 
 Omit `--smoke` to interact with the window. The experiment uses the published Compose Runtime 1.12.2 mingwX64 library, a Win32 message loop and a native button. The smoke check clicks the button, waits for recomposition and verifies the new button label through Win32.
@@ -26,16 +26,16 @@ Skiko 0.150.2 pins Skia `m150-a3f509bf52`. The upstream Windows x64 Release arch
 
 ## Windows Skia raster bridge
 
-The Windows workflow builds [KherrySkiaBridge](../experiments/windows-compose-runtime/skia-bridge/) with ClangCL and the pinned Skia archive. The interface in `raster.h` uses opaque handles, fixed-width scalars and caller-owned pixel buffers. Skia object creation, drawing and deallocation stay inside the DLL.
+The Windows workflow builds [CmpWinSkiaBridge](../experiments/windows-compose-runtime/skia-bridge/) with ClangCL and the pinned Skia archive. The interface in `raster.h` uses opaque handles, fixed-width scalars and caller-owned pixel buffers. Skia object creation, drawing and deallocation stay inside the DLL.
 
 To run the Kotlin/Native pixel check on Windows after building the DLL:
 
 ```pwsh
-$dll = (Resolve-Path <path-to-KherrySkiaBridge.dll>).Path
-.\experiments\windows-compose-runtime\build\bin\mingwX64\debugExecutable\KherryComposeRuntime.exe --skia-smoke $dll
+$dll = (Resolve-Path <path-to-CmpWinSkiaBridge.dll>).Path
+.\experiments\windows-compose-runtime\build\bin\mingwX64\debugExecutable\CmpWinRuntimeSmoke.exe --skia-smoke $dll
 ```
 
-The check covers ABI version, bounds rejection, clear and rectangle rendering, BGRA channel order and row padding. A second DLL target, `KherrySkikoNative`, builds the vendored Skiko C++ sources. The workflow calls its existing Surface, Canvas and finalizer symbols directly from Kotlin/Native, then links the `:windowsSkiko` Kotlin bindings against the DLL import library and runs the raster check through the public Skiko API. The DLL and its consumer use x64 Windows calling conventions at the C boundary. Ship the Skia archive’s matching `icudtl.dat` beside the DLL. The Windows Skiko bindings initialize ICU before the first text operation.
+The check covers ABI version, bounds rejection, clear and rectangle rendering, BGRA channel order and row padding. A second DLL target, `CmpWinSkiko`, builds the vendored Skiko C++ sources. The workflow calls its existing Surface, Canvas and finalizer symbols directly from Kotlin/Native, then links the `:windowsSkiko` Kotlin bindings against the DLL import library and runs the raster check through the public Skiko API. The DLL and its consumer use x64 Windows calling conventions at the C boundary. Ship the Skia archive’s matching `icudtl.dat` beside the DLL. The Windows Skiko bindings initialize ICU before the first text operation.
 
 The `:windowsComposeGraphics` module compiles the vendored Compose UI geometry, unit, utility, graphics and text sources for mingwX64. Its raster check draws through `androidx.compose.ui.graphics.Canvas` and reads the result through `ImageBitmap.toPixelMap()`. The text check lays out and paints a mixed-direction paragraph with the Skiko font resolver and Windows system fonts.
 

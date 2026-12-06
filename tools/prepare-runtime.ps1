@@ -36,9 +36,9 @@ if (!(Test-Path -LiteralPath $extracted) -or (Get-Content -LiteralPath $extracte
 
 cmake -S $source -B $build -A x64 -T ClangCL "-DSKIA_ROOT=$skia"
 if ($LASTEXITCODE -ne 0) { throw 'CMake could not configure the Windows runtime.' }
-$targets = @('KherrySkikoNative')
-if ($WithSqlite) { $targets += 'KherrySQLite' }
-if ($WithRasterSmoke) { $targets += 'KherrySkiaBridge' }
+$targets = @('CmpWinSkiko')
+if ($WithSqlite) { $targets += 'CmpWinSQLite' }
+if ($WithRasterSmoke) { $targets += 'CmpWinSkiaBridge' }
 cmake --build $build --config Release --target @targets --parallel 2
 if ($LASTEXITCODE -ne 0) { throw 'CMake could not build the Windows runtime.' }
 

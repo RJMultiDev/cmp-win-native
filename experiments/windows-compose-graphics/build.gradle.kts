@@ -23,8 +23,8 @@ kotlin {
                 includeDirs(project.file("src/nativeInterop/cinterop"))
             }
             binaries.executable {
-                baseName = "KherryComposeGraphicsSmoke"
-                entryPoint = "studio.kherry.experiment.graphicsSmokeMain"
+                baseName = "CmpWinGraphicsSmoke"
+                entryPoint = "rj.compose.smoke.graphicsSmokeMain"
                 linkerOpts(importLibrary.get(), "-limm32")
             }
         }

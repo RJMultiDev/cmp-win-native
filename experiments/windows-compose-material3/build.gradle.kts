@@ -16,8 +16,8 @@ kotlin {
     mingwX64 {
         if (importLibrary.isPresent) {
             binaries.executable {
-                baseName = "KherryMaterial3Smoke"
-                entryPoint = "studio.kherry.experiment.material3SmokeMain"
+                baseName = "CmpWinMaterial3Smoke"
+                entryPoint = "rj.compose.smoke.material3SmokeMain"
                 linkerOpts(importLibrary.get(), "-limm32")
             }
         }

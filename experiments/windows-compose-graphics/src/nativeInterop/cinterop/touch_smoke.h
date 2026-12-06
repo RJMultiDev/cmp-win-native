@@ -2,7 +2,7 @@
 
 #include <windows.h>
 
-static inline int kherry_inject_touch(void* owner, int x, int y) {
+static inline int cmp_win_inject_touch(void* owner, int x, int y) {
     HMODULE user32 = GetModuleHandleW(L"user32.dll");
     if (!user32) return 0;
     typedef BOOL (WINAPI *Initialize)(UINT32, DWORD);

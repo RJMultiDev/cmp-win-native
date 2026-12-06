@@ -9,7 +9,7 @@ kotlin {
     mingwX64 {
         if (importLibrary.isPresent) {
             binaries.executable {
-                baseName = "KherrySkikoApiSmoke"
+                baseName = "CmpWinSkikoSmoke"
                 entryPoint = "org.jetbrains.skiko.mingwSmokeMain"
                 linkerOpts(importLibrary.get())
             }

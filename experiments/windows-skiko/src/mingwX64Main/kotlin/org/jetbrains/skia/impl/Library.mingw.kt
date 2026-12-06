@@ -14,5 +14,5 @@ actual class Library {
     }
 }
 
-@ExternalSymbolName("kherry_skiko_load_icu")
+@ExternalSymbolName("cmp_win_skiko_load_icu")
 private external fun loadIcu(): Int

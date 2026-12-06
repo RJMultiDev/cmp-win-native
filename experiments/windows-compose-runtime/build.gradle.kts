@@ -6,8 +6,8 @@ plugins {
 kotlin {
     mingwX64 {
         binaries.executable {
-            baseName = "KherryComposeRuntime"
-            entryPoint = "studio.kherry.experiment.main"
+            baseName = "CmpWinRuntimeSmoke"
+            entryPoint = "rj.compose.smoke.main"
         }
     }
 

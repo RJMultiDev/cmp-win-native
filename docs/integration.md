@@ -37,7 +37,7 @@ kotlin {
         binaries.executable {
             baseName = "WindowsApp"
             entryPoint = "example.main"
-            linkerOpts(windowsRuntime.file("KherrySkikoNative.lib").asFile.absolutePath, "-limm32", "-mwindows")
+            linkerOpts(windowsRuntime.file("CmpWinSkiko.lib").asFile.absolutePath, "-limm32", "-mwindows")
         }
     }
 
@@ -45,7 +45,7 @@ kotlin {
         commonMain {
             kotlin.srcDir(rootProject.file("composeApp/src/commonMain/kotlin"))
             dependencies {
-                implementation("rj:cmp-win-native:0.1.5")
+                implementation("rj.compose:cmp-win-native:0.1.5")
             }
         }
     }
@@ -60,7 +60,7 @@ kotlin {
 package example
 
 import your.app.App
-import rj.cmpwinnative.windowsApplication
+import rj.compose.windowsApplication
 
 fun main() = windowsApplication("My App") {
     App()
@@ -79,7 +79,7 @@ fun main() = windowsApplication("My App") {
 
 $runtime = 'build/cmp-win-native/Release'
 $bin = 'windowsApp/build/bin/mingwX64/releaseExecutable'
-Copy-Item "$runtime/KherrySkikoNative.dll", "$runtime/icudtl.dat" $bin
+Copy-Item "$runtime/CmpWinSkiko.dll", "$runtime/icudtl.dat" $bin
 & "$bin/WindowsApp.exe"
 ```
 
@@ -87,7 +87,7 @@ Copy-Item "$runtime/KherrySkikoNative.dll", "$runtime/icudtl.dat" $bin
 
 ## 使用 JetBrains 预构建包
 
-使用 JetBrains 发布的 [`Skia-m150-a3f509bf52-windows-Release-x64.zip`](https://github.com/JetBrains/skia/releases/download/m150-a3f509bf52/Skia-m150-a3f509bf52-windows-Release-x64.zip)。应用构建使用归档中的 Windows x64 静态库与 ICU 数据，因而只需要编译 `KherrySkikoNative.dll` 桥接层。
+使用 JetBrains 发布的 [`Skia-m150-a3f509bf52-windows-Release-x64.zip`](https://github.com/JetBrains/skia/releases/download/m150-a3f509bf52/Skia-m150-a3f509bf52-windows-Release-x64.zip)。应用构建使用归档中的 Windows x64 静态库与 ICU 数据，因而只需要编译 `CmpWinSkiko.dll` 桥接层。
 
 ### 下载 Windows x64 Release ZIP
 
@@ -122,18 +122,18 @@ if ((Get-FileHash -LiteralPath $zip -Algorithm SHA256).Hash -ne $expected) {
 $skiaRoot = 'D:/deps/skia-m150-a3f509bf52'
 $bridge = 'build/cmp-win-native'
 cmake -S cmp-win-native/experiments/windows-compose-runtime/skia-bridge -B $bridge -A x64 -T ClangCL "-DSKIA_ROOT=$skiaRoot"
-cmake --build $bridge --config Release --target KherrySkikoNative --parallel 2
+cmake --build $bridge --config Release --target CmpWinSkiko --parallel 2
 ```
 
-JetBrains 的 [Skiko AWT runtime](https://github.com/JetBrains/skiko/releases/tag/v0.150.2) 面向 Desktop JVM。这里的 `mingwX64` 可执行文件通过 C ABI 调用 `KherrySkikoNative.dll`，并使用该桥接层的 Windows ICU 和日期格式接口。预构建方式需要 ClangCL 编译桥接层。
+JetBrains 的 [Skiko AWT runtime](https://github.com/JetBrains/skiko/releases/tag/v0.150.2) 面向 Desktop JVM。这里的 `mingwX64` 可执行文件通过 C ABI 调用 `CmpWinSkiko.dll`，并使用该桥接层的 Windows ICU 和日期格式接口。预构建方式需要 ClangCL 编译桥接层。
 
 ## 可选组件
 
 | 用途 | Gradle 坐标 | 原生文件 |
 | --- | --- | --- |
-| Room / SQLite | `rj.windowscompose:windowsPersistence:0.1.5` | 准备脚本加 `-WithSqlite`，链接 `KherrySQLite.lib`，随 EXE 分发 `KherrySQLite.dll` |
-| 文件对话框 | `rj.windowscompose:windowsFileKit:0.1.5` | 链接 `-lole32`、`-lcomdlg32` |
-| Markdown | `rj.windowscompose:windowsMarkdownRenderer:0.1.5` | 使用相同的 Skiko 运行文件 |
+| Room / SQLite | `rj.compose:windowsPersistence:0.1.5` | 准备脚本加 `-WithSqlite`，链接 `CmpWinSQLite.lib`，随 EXE 分发 `CmpWinSQLite.dll` |
+| 文件对话框 | `rj.compose:windowsFileKit:0.1.5` | 链接 `-lole32`、`-lcomdlg32` |
+| Markdown | `rj.compose:windowsMarkdownRenderer:0.1.5` | 使用相同的 Skiko 运行文件 |
 
 Room 还需在应用中配置 KSP 和 `androidx.room:room-compiler:2.8.5`，使用 `kspMingwX64` 生成数据库实现。
 
@@ -144,17 +144,17 @@ Room 还需在应用中配置 KSP 和 `androidx.room:room-compiler:2.8.5`，使�
 ```powershell
 ./tools/prepare-runtime.ps1
 $runtime = (Resolve-Path build/cmp-win-native/Release).Path
-./gradlew.bat :windowsComposeMaterial3:linkDebugExecutableMingwX64 "-PwindowsSkikoImportLibrary=$runtime/KherrySkikoNative.lib"
+./gradlew.bat :windowsComposeMaterial3:linkDebugExecutableMingwX64 "-PwindowsSkikoImportLibrary=$runtime/CmpWinSkiko.lib"
 $bin = 'experiments/windows-compose-material3/build/bin/mingwX64/debugExecutable'
-Copy-Item "$runtime/KherrySkikoNative.dll", "$runtime/icudtl.dat" $bin
-& "$bin/KherryMaterial3Smoke.exe"
+Copy-Item "$runtime/CmpWinSkiko.dll", "$runtime/icudtl.dat" $bin
+& "$bin/CmpWinMaterial3Smoke.exe"
 ```
 
 ## 常见问题
 
 | 现象 | 检查项 |
 | --- | --- |
-| Gradle 找不到 `cmp-win-native` | 确认子模块已检出、`includeBuild` 指向正确目录，并使用 `rj:cmp-win-native:0.1.5` |
+| Gradle 找不到 `cmp-win-native` | 确认子模块已检出、`includeBuild` 指向正确目录，并使用 `rj.compose:cmp-win-native:0.1.5` |
 | 依赖提示没有 `mingwX64` 变体 | 检查 Windows 入口是否引入了 JVM、Android 或 Apple 库，以及重复的官方 Compose UI 组件 |
 | CMake 找不到 ClangCL 或 Windows SDK | 在 Visual Studio Installer 中安装 Clang、MSVC x64 工具及 Windows SDK |
-| EXE 启动时缺少 DLL 或文本渲染异常 | 检查 EXE 旁是否有来自同一次构建的 `KherrySkikoNative.dll` 与 `icudtl.dat` |
+| EXE 启动时缺少 DLL 或文本渲染异常 | 检查 EXE 旁是否有来自同一次构建的 `CmpWinSkiko.dll` 与 `icudtl.dat` |

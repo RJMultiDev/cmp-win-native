@@ -88,17 +88,17 @@ private inline fun MemScope.icuString(
     return buffer.toKString()
 }
 
-@SymbolName("kherry_icu_date_pattern")
+@SymbolName("cmp_win_icu_date_pattern")
 private external fun nativePattern(
     locale: CPointer<ByteVar>, skeleton: CPointer<WCHARVar>, output: CPointer<WCHARVar>?, size: Int,
 ): Int
 
-@SymbolName("kherry_icu_format_date")
+@SymbolName("cmp_win_icu_format_date")
 private external fun nativeFormat(
     locale: CPointer<ByteVar>, pattern: CPointer<WCHARVar>, millis: Long, output: CPointer<WCHARVar>?, size: Int,
 ): Int
 
-@SymbolName("kherry_icu_parse_date")
+@SymbolName("cmp_win_icu_parse_date")
 private external fun nativeParse(
     locale: CPointer<ByteVar>, pattern: CPointer<WCHARVar>, text: CPointer<WCHARVar>, length: Int, millis: CPointer<LongVar>,
 ): Int

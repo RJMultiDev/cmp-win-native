@@ -9,7 +9,7 @@ UDateFormat* openDateFormat(const char* locale, const UChar* pattern, UErrorCode
 }
 }
 
-extern "C" __declspec(dllexport) int32_t kherry_icu_date_pattern(
+extern "C" __declspec(dllexport) int32_t cmp_win_icu_date_pattern(
     const char* locale, const UChar* skeleton, UChar* output, int32_t capacity
 ) {
     UErrorCode status = U_ZERO_ERROR;
@@ -20,7 +20,7 @@ extern "C" __declspec(dllexport) int32_t kherry_icu_date_pattern(
     return U_SUCCESS(status) || status == U_BUFFER_OVERFLOW_ERROR ? length : -1;
 }
 
-extern "C" __declspec(dllexport) int32_t kherry_icu_format_date(
+extern "C" __declspec(dllexport) int32_t cmp_win_icu_format_date(
     const char* locale, const UChar* pattern, int64_t millis, UChar* output, int32_t capacity
 ) {
     UErrorCode status = U_ZERO_ERROR;
@@ -31,7 +31,7 @@ extern "C" __declspec(dllexport) int32_t kherry_icu_format_date(
     return U_SUCCESS(status) || status == U_BUFFER_OVERFLOW_ERROR ? length : -1;
 }
 
-extern "C" __declspec(dllexport) int32_t kherry_icu_parse_date(
+extern "C" __declspec(dllexport) int32_t cmp_win_icu_parse_date(
     const char* locale, const UChar* pattern, const UChar* text, int32_t length, int64_t* millis
 ) {
     UErrorCode status = U_ZERO_ERROR;

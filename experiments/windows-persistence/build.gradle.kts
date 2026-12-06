@@ -12,8 +12,8 @@ kotlin {
     mingwX64 {
         if (importLibrary.isPresent) {
             binaries.executable {
-                baseName = "KherryRoomSmoke"
-                entryPoint = "studio.kherry.experiment.roomSmokeMain"
+                baseName = "CmpWinRoomSmoke"
+                entryPoint = "rj.compose.smoke.roomSmokeMain"
                 linkerOpts(importLibrary.get())
             }
         }

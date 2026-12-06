@@ -5,7 +5,7 @@ plugins {
     alias(libs.plugins.ksp) apply false
 }
 
-group = "rj"
+group = "rj.compose"
 version = "0.1.5"
 
 kotlin {
@@ -17,6 +17,6 @@ kotlin {
 
 // Keep the individual modules available to existing consumers.
 subprojects {
-    group = "rj.windowscompose"
+    group = "rj.compose"
     version = "0.1.5"
 }
