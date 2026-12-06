@@ -4,6 +4,8 @@ Compose UI, Foundation and Material 3 for Kotlin/Native `mingwX64`. The Win32 ho
 
 ## Add to a Kotlin project
 
+On Windows, run `git config --global core.longpaths true` before checkout so Git can write the vendored source paths.
+
 Add this repository as a Git submodule, then register the Gradle composite in `settings.gradle.kts`.
 
 ```sh
